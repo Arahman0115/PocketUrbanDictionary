@@ -4,9 +4,6 @@ canvas {
   left:0;
 }
 
-.bg {
-  color:aqua;
-}
 .rounded-button {
   border-radius: 5px; /* Adjust the border-radius value to control the roundness */
   padding: 10px 20px; /* Adjust padding as needed */
@@ -40,10 +37,6 @@ canvas {
   padding: 10px 20px;
 }
 
-.div {
-  background-color: red;
-}
-
 .entryDivStyle {
   background-color: purple;
 }
@@ -52,14 +45,3 @@ canvas {
   position: absolute;
 }
 
-
-.grid-container {
-  display: grid;
-  grid-template-columns: repeat(3, 100px); /* Adjust column width as needed */
-  grid-gap: 10px; /* Add gap between grid items */
-}
-.grid-item {
-  background-color: red;
-  padding: 10px;
-  text-align: center;
-}

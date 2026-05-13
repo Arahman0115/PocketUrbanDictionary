@@ -96,8 +96,8 @@ particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3
 particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
 const particleMaterial = new THREE.PointsMaterial({
-    size: 1, // Size of the stars
-    vertexColors: THREE.VertexColors // Enable per-vertex coloring
+    size: 1,
+    vertexColors: true
 });
 
 const particles = new THREE.Points(particleGeometry, particleMaterial);
@@ -150,17 +150,11 @@ async function getRandomWord() {
 		const word = randomEntry.word;
 		let definition = randomEntry.definition;
 		const pattern = /\[([^\]]+)\]/g;
-		console.log(definition);
-
-		// Replace all occurrences of square brackets and their content with an empty string
 		definition = definition.replace(pattern, "$1");
-
 
 		let example = randomEntry.example;
 		example = example.replace(pattern, "$1");
-		console.log(word);
-		console.log(data);
-		return { 
+		return {
 			word: '\n' + word + '\n', 
 			definition:  '\n' + definition + '\n', 
 			example: example + '\n' };
@@ -208,7 +202,7 @@ savebutton.textContent = 'Save';
 savebutton.className='rounded-button';
 const savebuttonObject = new CSS2DObject(savebuttonContainer);
 savebuttonObject.position.set(0,-3,0)
-savebuttonContainer.style.position = 'bottom';
+savebuttonContainer.style.position = 'fixed';
 
 
 
@@ -216,20 +210,25 @@ savebuttonContainer.style.position = 'bottom';
 
 button.className = 'rounded-button'; // Add a class for styling
 button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Loading...';
     const wordData = await getRandomWord();
+    button.disabled = false;
+    button.textContent = 'NEW FUCKING WORD';
     if (wordData) {
-		setIsTruetoTrue();
+        setIsTruetoTrue();
         const { word, definition, example } = wordData;
         label.textContent = `Word: ${word}`;
-		deflabel.textContent = `Definition: ${definition}`; 
-		exlabel.textContent = `Example: ${example}`;
-	} else {
-        label.textContent = 'Failed to fetch word';
+        deflabel.textContent = `Definition: ${definition}`;
+        exlabel.textContent = `Example: ${example}`;
+        wordLoaded = true;
+    } else {
+        label.textContent = 'Failed to fetch word. Try again.';
     }
-		
 });
 
 
+let wordLoaded = false;
 let dictionaryEntries = JSON.parse(localStorage.getItem('dictionaryEntries')) || [];
 
 
@@ -238,17 +237,15 @@ let dictionaryEntries = JSON.parse(localStorage.getItem('dictionaryEntries')) ||
 //});
 
 addbutton.addEventListener('click', () => {
-    // Create a new dictionary entry object
+    if (!wordLoaded) return;
+
     const newEntry = {
         Word: label.textContent.split(':')[1].trim(),
         Definition: deflabel.textContent.split(':')[1].trim(),
         Example: exlabel.textContent.split(':')[1].trim()
     };
 
-    // Add the new entry to the array
     dictionaryEntries.push(newEntry);
-
-    // Save the dictionary entries to localStorage
     saveDictionaryEntries();
 });
 
@@ -321,10 +318,8 @@ seedictbutton.addEventListener('click', () => {
 		backButton.className = 'rounded-button';
 		backButton.style.left = '20px';
 		backButton.addEventListener('click', () => {
-			// Show the original scene and remove the dictionary scene elements
 			scene.visible = true;
-			
-			scene.add(addbuttonObject);
+			Newbool = true;
 			scene.add(addbuttonObject);
 			scene.add(buttonObject);
 			scene.add(seedictbuttonObject);
@@ -359,10 +354,7 @@ fontLoader.load(
         });
         textGeometry.computeBoundingBox();
         const textWidth = textGeometry.boundingBox.max.x - textGeometry.boundingBox.min.x;
-
-        // Calculate the position to center the text along the X-axis
-        const screenWidth = window.innerWidth;
-        const centerX = -textWidth / 2; // Adjust this value if needed
+        const centerX = -textWidth / 2;
 
         const textMaterial = new THREE.MeshNormalMaterial();
         const textMesh = new THREE.Mesh(textGeometry, textMaterial);
@@ -370,8 +362,7 @@ fontLoader.load(
         // Set the position of the text mesh
         textMesh.position.x = centerX;
         textMesh.position.y = 50; // Adjust Y position as needed
-        textMesh.position.z = 0; // Adjust Z position as needed
-        console.log(textMesh.position.x);
+        textMesh.position.z = 0;
         scene.add(textMesh);
 
         textMesh.material.opacity = 0;
@@ -415,10 +406,7 @@ fontLoader.load(
         });
         newwordGeometry.computeBoundingBox();
         const textWidth = newwordGeometry.boundingBox.max.x - newwordGeometry.boundingBox.min.x;
-
-        // Calculate the position to center the text along the X-axis
-        const screenWidth = window.innerWidth;
-        const centerX = -textWidth / 2; // Adjust this value if needed
+        const centerX = -textWidth / 2;
 
         // Create text material and mesh
         const newwordtextMaterial = new THREE.MeshNormalMaterial();
@@ -504,3 +492,10 @@ function animate() {
 }
 
 animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+});
